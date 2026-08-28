@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: [main]
 
+# Least-privilege default token. Fork PRs already get a read-only token and no
+# secrets (pull_request, not pull_request_target), but setting this explicitly
+# also constrains push runs on main.
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -27,6 +33,11 @@ jobs:
         if: always()
 
   integration-test:
+    # Requires secrets (AWS/OpenAI/Anthropic/1Password/BigQuery) that are never
+    # exposed to fork PRs, and it runs untrusted PR code with Docker enabled.
+    # Restrict it to main pushes and same-repo branch PRs; skip fork PRs, where
+    # it can neither work nor be trusted.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
