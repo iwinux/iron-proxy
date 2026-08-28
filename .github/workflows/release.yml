@@ -1,18 +1,21 @@
-name: Build & Release
+name: Build & Release (upstream — disabled in fork)
 
+# Disabled in this fork. The upstream release pipeline depends on goreleaser-pro
+# (GORELEASER_KEY) and Docker Hub secrets that this fork does not carry, and it
+# publishes to the upstream ironsh/iron-proxy image. Custom releases for this
+# fork are handled by docker-image.yaml, which builds and pushes to GHCR.
+#
+# Left on workflow_dispatch only so it never triggers automatically on tags or
+# pull requests; the job below is additionally guarded off.
 on:
-  push:
-    tags:
-      - "v*"
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
   iron-proxy:
-    if: github.event_name == 'pull_request' || startsWith(github.ref, 'refs/tags/v')
+    if: false # disabled in fork; see header comment
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
