@@ -25,6 +25,7 @@ import (
 	"github.com/ironsh/iron-proxy/internal/dnsguard"
 	"github.com/ironsh/iron-proxy/internal/mcp"
 	"github.com/ironsh/iron-proxy/internal/mcpgateway"
+	"github.com/ironsh/iron-proxy/internal/netutil"
 	"github.com/ironsh/iron-proxy/internal/responseretry"
 	"github.com/ironsh/iron-proxy/internal/transform"
 	"golang.org/x/net/http2"
@@ -158,7 +159,7 @@ func (p *Proxy) ListenAndServe() error {
 	errc := make(chan error, n)
 
 	go func() {
-		ln, err := net.Listen("tcp", p.httpServer.Addr)
+		ln, err := netutil.Listen(p.httpServer.Addr)
 		if err != nil {
 			errc <- fmt.Errorf("http listen: %w", err)
 			return
@@ -187,7 +188,7 @@ func (p *Proxy) ListenAndServe() error {
 // serveHTTPSMITM terminates TLS on the HTTPS listener and serves requests
 // through handleHTTP with leaf certs minted by the configured CA.
 func (p *Proxy) serveHTTPSMITM() error {
-	ln, err := net.Listen("tcp", p.httpsAddr)
+	ln, err := netutil.Listen(p.httpsAddr)
 	if err != nil {
 		return fmt.Errorf("https listen: %w", err)
 	}
@@ -201,7 +202,7 @@ func (p *Proxy) serveHTTPSMITM() error {
 // connections, peeks the ClientHello SNI, and TCP-passthroughs to upstream
 // without terminating TLS.
 func (p *Proxy) serveHTTPSSNI() error {
-	ln, err := net.Listen("tcp", p.httpsAddr)
+	ln, err := netutil.Listen(p.httpsAddr)
 	if err != nil {
 		return fmt.Errorf("https listen: %w", err)
 	}

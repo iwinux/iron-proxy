@@ -95,6 +95,12 @@ type DNSRecord struct {
 }
 
 // Proxy configures the HTTP/HTTPS listener addresses.
+//
+// Each listen address is either a TCP "host:port" (e.g. "127.0.0.1:8080", or
+// ":0" for an OS-assigned port) or a Unix domain socket given as a "unix:"
+// prefix followed by a filesystem path (e.g. "unix:/run/iron-proxy/http.sock").
+// A Unix socket is useful for reaching the proxy from a locked-down network
+// namespace, since AF_UNIX is not scoped by the network namespace.
 type Proxy struct {
 	HTTPListen           string `yaml:"http_listen"`
 	HTTPSListen          string `yaml:"https_listen"`

@@ -20,13 +20,14 @@ import (
 	"time"
 
 	"github.com/ironsh/iron-proxy/internal/config"
+	"github.com/ironsh/iron-proxy/internal/netutil"
 	"github.com/ironsh/iron-proxy/internal/transform"
 	"golang.org/x/net/http2"
 )
 
 // listenTunnel starts the CONNECT/SOCKS5 tunnel listener.
 func (p *Proxy) listenTunnel() error {
-	ln, err := net.Listen("tcp", p.tunnelAddr)
+	ln, err := netutil.Listen(p.tunnelAddr)
 	if err != nil {
 		return fmt.Errorf("tunnel listen: %w", err)
 	}
